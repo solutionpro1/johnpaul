@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>StoryNook | Read, Like & Comment</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --secondary: #ec4899;
+            --accent: #f59e0b;
+            --text-dark: #1e293b;
+            --text-gray: #64748b;
+            --border-light: #e2e8f0;
+            --shadow-lg: 0 20px 35px -10px rgba(0,0,0,0.15);
+            --bg-soft: #f8fafc;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(145deg, #eef2ff 0%, #fae8ff 100%);
+            min-height: 100vh;
+            color: var(--text-dark);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .app-container {
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        /* Login Section */
+        .login-section {
+            min-height: 85vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-card {
+            background: rgba(255,255,255,0.96);
+            backdrop-filter: blur(2px);
+            border-radius: 48px;
+            padding: 48px 40px;
+            text-align: center;
+            max-width: 520px;
+            width: 100%;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+
+        .login-header i {
+            font-size: 70px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 20px;
+        }
+
+        .login-header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 38px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .input-group {
+            position: relative;
+            margin: 32px 0;
+        }
+
+        .input-group i {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-gray);
+            font-size: 18px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 16px 20px 16px 52px;
+            font-size: 16px;
+            border: 2px solid var(--border-light);
+            border-radius: 60px;
+            font-family: inherit;
+            transition: all 0.2s;
+            background: white;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79,70,229,0.1);
+        }
+
+        .btn-login {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            padding: 16px 40px;
+            font-size: 18px;
+            font-weight: 600;
+            border-radius: 60px;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.1s ease;
+        }
+        .btn-login:hover { transform: scale(1.01); opacity:0.95; }
+
+        /* Header */
+        .header {
+            background: white;
+            border-radius: 32px;
+            padding: 20px 28px;
+            margin-bottom: 32px;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo i {
+            font-size: 42px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .logo h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: #f1f5f9;
+            padding: 8px 18px;
+            border-radius: 60px;
+        }
+
+        .logout-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 6px 16px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .logout-btn:hover { background: #dc2626; }
+
+        /* Story selection & reader */
+        .selection-section, .reader-section {
+            background: white;
+            border-radius: 36px;
+            padding: 36px 32px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .stories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 28px;
+            margin: 40px 0;
+        }
+
+        .story-card-select {
+            background: var(--bg-soft);
+            border-radius: 28px;
+            padding: 24px 20px;
+            cursor: pointer;
+            border: 2px solid var(--border-light);
+            transition: all 0.25s;
+            position: relative;
+        }
+
+        .story-card-select:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 15px 30px -12px rgba(0,0,0,0.15);
+            border-color: var(--primary);
+        }
+
+        .story-card-select.selected {
+            border-color: var(--secondary);
+            background: #fdf2f8;
+        }
+
+        .story-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .story-card-select h3 {
+            font-size: 22px;
+            margin-bottom: 10px;
+        }
+
+        .check-mark {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            color: var(--secondary);
+            font-size: 26px;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            padding: 14px 36px;
+            font-size: 18px;
+            font-weight: 600;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .story-navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 25px 0 30px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .nav-btn, .btn-secondary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .story-content-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+            margin-top: 20px;
+        }
+
+        .story-card {
+            background: #fefce8;
+            border-radius: 28px;
+            padding: 28px;
+            min-height: 480px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            border: 1px solid #fde68a;
+        }
+
+        .story-actions {
+            text-align: right;
+            margin-bottom: 24px;
+        }
+
+        .action-btn {
+            background: white;
+            border: 2px solid #ffe4e6;
+            padding: 8px 22px;
+            border-radius: 60px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+
+        .action-btn.liked {
+            background: #ffe4e6;
+            color: #e11d48;
+            border-color: #fecdd3;
+        }
+
+        .story-text {
+            font-size: 18px;
+            line-height: 1.75;
+            font-family: 'Georgia', serif;
+            color: #2d3e50;
+            white-space: pre-line;
+        }
+
+        .comments-section {
+            background: #f9fafb;
+            border-radius: 28px;
+            padding: 28px;
+        }
+
+        #commentInput {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid var(--border-light);
+            border-radius: 20px;
+            font-family: inherit;
+            margin: 12px 0;
+            resize: vertical;
+        }
+
+        .btn-comment {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .comments-list {
+            max-height: 360px;
+            overflow-y: auto;
+            margin-top: 24px;
+        }
+
+        .comment-item {
+            background: white;
+            padding: 14px 18px;
+            border-radius: 20px;
+            margin-bottom: 12px;
+            border-left: 5px solid var(--primary);
+        }
+
+        .comment-date {
+            font-size: 11px;
+            color: var(--text-gray);
+            margin-top: 8px;
+        }
+
+        .developer-credit {
+            text-align: center;
+            margin-top: 28px;
+            font-size: 14px;
+            color: #475569;
+            background: rgba(255,255,240,0.7);
+            padding: 10px 20px;
+            border-radius: 60px;
+            width: fit-content;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: var(--text-gray);
+            padding: 30px;
+            font-style: italic;
+        }
+
+        @media (max-width: 800px) {
+            .story-content-wrapper {
+                grid-template-columns: 1fr;
+            }
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            .login-card {
+                padding: 32px 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <!-- Login Section -->
+    <div id="loginSection" class="login-section">
+        <div class="login-card">
+            <div class="login-header">
+                <i class="fas fa-book-open"></i>
+                <h1>StoryNook</h1>
+                <p style="color: #475569; margin-top: 10px;">Pick a story · Read · Like · Share your thoughts 📖✨</p>
+            </div>
+            <div class="input-group">
+                <i class="fas fa-user-pen"></i>
+                <input type="text" id="usernameInput" placeholder="Enter your full name (e.g., Emma Watson)" autocomplete="name">
+            </div>
+            <button class="btn-login" id="loginBtn">
+                <i class="fas fa-magic"></i> Enter Story World
+            </button>
+            <div class="developer-credit" style="margin-top: 28px; background: #f1f5f9;">
+                <i class="fas fa-code"></i> site created by Johnpaul Alu
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="mainApp" style="display: none;">
+        <div class="header">
+            <div class="logo">
+                <i class="fas fa-book-open"></i>
+                <h1>StoryNook</h1>
+            </div>
+            <div class="user-info">
+                <i class="fas fa-user-circle"></i>
+                <span id="displayUsername"></span>
+                <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </div>
+        </div>
+
+        <!-- Story Selection Section (pick any story, no limit) -->
+        <div id="selectionSection" class="selection-section">
+            <h2 style="text-align: center; color: #4f46e5;"><i class="fas fa-feather-alt"></i> Choose a Story to Read</h2>
+            <p style="text-align: center; margin-top: 8px;">Tap any story below — you can read, like, and comment!</p>
+            <div id="storiesGrid" class="stories-grid"></div>
+            <div class="developer-credit" style="margin-top: 20px;">
+                <i class="fas fa-heart"></i> read, reflect, engage — site created by Johnpaul Alu
+            </div>
+        </div>
+
+        <!-- Reader Section (shows selected story fully) -->
+        <div id="readerSection" class="reader-section hidden">
+            <button id="backToSelectionBtn" class="btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to all stories
+            </button>
+            <h2 id="currentStoryTitle" style="margin: 20px 0 8px;"></h2>
+            <div class="story-content-wrapper">
+                <div class="story-card">
+                    <div class="story-actions">
+                        <button id="likeBtn" class="action-btn">
+                            <i class="far fa-heart"></i> <span id="likeCount">0</span>
+                        </button>
+                    </div>
+                    <div id="storyText" class="story-text"></div>
+                </div>
+                <div class="comments-section">
+                    <h3><i class="fas fa-comments"></i> Reader's Corner</h3>
+                    <textarea id="commentInput" placeholder="What did you think of this story? Leave a comment... 💬" rows="3"></textarea>
+                    <button id="addCommentBtn" class="btn-comment">Post Comment</button>
+                    <div id="commentsList" class="comments-list"></div>
+                </div>
+            </div>
+            <div class="developer-credit" style="margin-top: 24px;">
+                <i class="fas fa-heart"></i> like & comment — every voice matters. site created by Johnpaul Alu
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ======================= STORIES DATABASE =======================
+    const stories = [
+        { id: 1, title: "The Whispering Woods 🌲", icon: "🌲", shortDesc: "A magical forest adventure", content: "Once upon a time, in a land far away, there was a mystical forest where the trees could whisper secrets to those who listened carefully. A young girl named Lily discovered that the forest was dying because people had forgotten to believe in magic. With courage and determination, she embarked on a journey to restore the forest's magic. Along the way, she met talking animals, solved ancient riddles, and learned that the greatest magic of all lies within our hearts. The trees taught her that belief itself is the most powerful spell. In the end, Lily helped the forest bloom again, and the whispers of the woods could be heard for miles around, reminding everyone that magic exists if you just believe." },
+        { id: 2, title: "The Star Catcher ⭐", icon: "⭐", shortDesc: "A celestial journey", content: "In a tiny village nestled between mountains, lived a boy named Leo who dreamed of touching the stars. Every night, he would gaze at the sky, wishing he could catch just one star. One magical evening, a shooting star fell from the sky, landing near his home. Leo discovered that the star was actually a celestial creature in need of help. Together, they traveled through magical clouds, met moon fairies, and learned about the constellations. Leo helped the star return to its home in the sky, and in return, the star granted him the ability to always find his way, no matter how dark the night. From that day on, Leo became known as the Star Catcher, inspiring others to reach for their dreams." },
+        { id: 3, title: "The Dragon's Secret 🐉", icon: "🐉", shortDesc: "An unexpected friendship", content: "Deep in the mountains lived a fearsome dragon named Ember, feared by all villagers. But a brave little girl named Maya saw beyond the flames and smoke. She discovered that the dragon was actually protecting a magical crystal that kept the seasons in balance. When thieves tried to steal the crystal, Maya and Ember became unlikely allies. Through their adventure, they learned that courage comes in all sizes, and friendship can bloom in the most unexpected places. Together, they saved the crystal and brought harmony back to the land. The villagers finally understood that Ember wasn't a monster, but a guardian. Maya and Ember remained best friends forever, teaching everyone that you should never judge by appearances." },
+        { id: 4, title: "The Ocean's Lullaby 🌊", icon: "🌊", shortDesc: "Underwater magic", content: "Beneath the waves lived a young mermaid named Coral who had the most beautiful voice in the entire ocean. But she was too shy to sing in front of others. When a mysterious darkness began spreading through the coral reefs, Coral discovered that only her voice could break the spell. With encouragement from her sea turtle friend Sheldon, she found the courage to sing. Her voice created waves of light that chased away the darkness, healing the ocean and awakening ancient sea creatures. Coral learned that her voice was a gift meant to be shared, and she became the guardian of the ocean's lullaby, singing every night to keep the seas safe and peaceful." },
+        { id: 5, title: "The Time Traveler's Watch ⌛", icon: "⌛", shortDesc: "A journey through time", content: "In a dusty antique shop, Alex found a mysterious pocket watch that could travel through time. With each turn of the dial, he visited different eras - the age of dinosaurs, ancient Egypt, the Renaissance, and even the future! But he learned that changing the past had consequences. After accidentally altering a small event, he returned to find his present day completely different. Alex had to embark on a thrilling mission through time to fix what he'd broken. He learned that every moment matters, and the best time to live is the present. After restoring the timeline, he decided to use the watch only as an observer, appreciating the beauty of every single moment in his own time." },
+        { id: 6, title: "The Rainbow Painter 🎨", icon: "🎨", shortDesc: "Colors of happiness", content: "The world had become gray and sad because people forgot how to dream. But a young artist named Zoe had a magical paintbrush that could bring colors to life. She traveled from town to town, painting rainbows in the sky, flowers on gray walls, and smiles on faces. Each stroke of her brush filled the air with laughter and joy. People began to remember how to dream again. The more she painted, the more colors spread across the world. Zoe taught everyone that they too could be painters of happiness, using kindness and creativity as their brushes. The world became the most beautiful rainbow, all because one girl dared to add color to the world." }
+    ];
+
+    // ---------- GLOBAL STATE ----------
+    let currentUser = null;
+    let selectedStoryId = null;           // the story currently being read (if any)
+    let likes = JSON.parse(localStorage.getItem('storyLikes')) || {};
+    let comments = JSON.parse(localStorage.getItem('storyComments')) || {};
+
+    // DOM Elements
+    const loginSection = document.getElementById('loginSection');
+    const mainApp = document.getElementById('mainApp');
+    const usernameInput = document.getElementById('usernameInput');
+    const loginBtn = document.getElementById('loginBtn');
+    const displayUsername = document.getElementById('displayUsername');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const storiesGrid = document.getElementById('storiesGrid');
+    const selectionSection = document.getElementById('selectionSection');
+    const readerSection = document.getElementById('readerSection');
+    const backToSelectionBtn = document.getElementById('backToSelectionBtn');
+    const currentStoryTitle = document.getElementById('currentStoryTitle');
+    const storyText = document.getElementById('storyText');
+    const likeBtn = document.getElementById('likeBtn');
+    const likeCount = document.getElementById('likeCount');
+    const commentInput = document.getElementById('commentInput');
+    const addCommentBtn = document.getElementById('addCommentBtn');
+    const commentsList = document.getElementById('commentsList');
+
+    // Helper: escape HTML for safety
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    // Render story cards (selection grid) — simple pick, no limit
+    function renderStoriesGrid() {
+        storiesGrid.innerHTML = stories.map(story => `
+            <div class="story-card-select" data-id="${story.id}">
+                <div class="story-icon">${story.icon}</div>
+                <h3>${escapeHtml(story.title)}</h3>
+                <p>${escapeHtml(story.shortDesc)}</p>
+                <div style="margin-top: 12px; color:#4f46e5;"><i class="fas fa-book-reader"></i> click to read</div>
+            </div>
+        `).join('');
+
+        // Add click listeners
+        document.querySelectorAll('.story-card-select').forEach(card => {
+            card.addEventListener('click', (e) => {
+                const storyId = parseInt(card.dataset.id);
+                openStoryReader(storyId);
+            });
+        });
+    }
+
+    // Open reader for a specific story
+    function openStoryReader(storyId) {
+        selectedStoryId = storyId;
+        const story = stories.find(s => s.id === storyId);
+        if (!story) return;
+
+        // Switch UI
+        selectionSection.classList.add('hidden');
+        readerSection.classList.remove('hidden');
+
+        // Populate story content
+        currentStoryTitle.textContent = story.title;
+        storyText.textContent = story.content;
+
+        // Load likes & update button state
+        const currentLikes = likes[storyId] || 0;
+        likeCount.textContent = currentLikes;
+
+        const likedKey = `liked_${storyId}_${currentUser}`;
+        const userLiked = localStorage.getItem(likedKey) === 'true';
+        if (userLiked) {
+            likeBtn.classList.add('liked');
+            likeBtn.querySelector('i').classList.remove('far');
+            likeBtn.querySelector('i').classList.add('fas');
+        } else {
+            likeBtn.classList.remove('liked');
+            likeBtn.querySelector('i').classList.remove('fas');
+            likeBtn.querySelector('i').classList.add('far');
+        }
+
+        // Load comments
+        loadCommentsForStory(storyId);
+    }
+
+    // Load comments for currently opened story
+    function loadCommentsForStory(storyId) {
+        const storyComments = comments[storyId] || [];
+        if (storyComments.length === 0) {
+            commentsList.innerHTML = '<div class="empty-message"><i class="fas fa-comment-dots"></i> No comments yet. Be the first to share your thoughts!</div>';
+            return;
+        }
+        commentsList.innerHTML = storyComments.map(comment => `
+            <div class="comment-item">
+                <div><strong>${escapeHtml(comment.user)}:</strong> ${escapeHtml(comment.text)}</div>
+                <div class="comment-date"><i class="far fa-clock"></i> ${escapeHtml(comment.date)}</div>
+            </div>
+        `).join('');
+    }
+
+    // Add new comment
+    function addCommentToStory() {
+        if (selectedStoryId === null) {
+            alert("Please select a story first.");
+            return;
+        }
+        const commentText = commentInput.value.trim();
+        if (!commentText) {
+            alert("📝 Please write a comment before posting.");
+            return;
+        }
+
+        if (!comments[selectedStoryId]) comments[selectedStoryId] = [];
+        comments[selectedStoryId].push({
+            user: currentUser,
+            text: commentText,
+            date: new Date().toLocaleString()
+        });
+        localStorage.setItem('storyComments', JSON.stringify(comments));
+        commentInput.value = '';
+        loadCommentsForStory(selectedStoryId);
+    }
+
+    // Like/Unlike story
+    function toggleLike() {
+        if (selectedStoryId === null) return;
+        const storyId = selectedStoryId;
+        const likedKey = `liked_${storyId}_${currentUser}`;
+        const currentlyLiked = localStorage.getItem(likedKey) === 'true';
+
+        if (currentlyLiked) {
+            // Unlike
+            likes[storyId] = Math.max((likes[storyId] || 0) - 1, 0);
+            localStorage.setItem(likedKey, 'false');
+            likeBtn.classList.remove('liked');
+            likeBtn.querySelector('i').classList.remove('fas');
+            likeBtn.querySelector('i').classList.add('far');
+        } else {
+            // Like
+            likes[storyId] = (likes[storyId] || 0) + 1;
+            localStorage.setItem(likedKey, 'true');
+            likeBtn.classList.add('liked');
+            likeBtn.querySelector('i').classList.remove('far');
+            likeBtn.querySelector('i').classList.add('fas');
+        }
+        likeCount.textContent = likes[storyId];
+        localStorage.setItem('storyLikes', JSON.stringify(likes));
+    }
+
+    // ---------- LOGIN & LOGOUT ----------
+    loginBtn.onclick = () => {
+        const fullName = usernameInput.value.trim();
+        if (!fullName) {
+            alert("✨ Please enter your full name to begin your reading journey!");
+            return;
+        }
+        if (fullName.length < 2) {
+            alert("Name must be at least 2 characters.");
+            return;
+        }
+        currentUser = fullName;
+        localStorage.setItem('currentUser', currentUser);
+        displayUsername.textContent = currentUser;
+        loginSection.style.display = 'none';
+        mainApp.style.display = 'block';
+        // reset any leftover reading state
+        selectedStoryId = null;
+        selectionSection.classList.remove('hidden');
+        readerSection.classList.add('hidden');
+        renderStoriesGrid();
+    };
+
+    logoutBtn.onclick = () => {
+        currentUser = null;
+        selectedStoryId = null;
+        localStorage.removeItem('currentUser');
+        loginSection.style.display = 'flex';
+        mainApp.style.display = 'none';
+        usernameInput.value = '';
+        selectionSection.classList.remove('hidden');
+        readerSection.classList.add('hidden');
+    };
+
+    // Navigate back to selection (story list)
+    backToSelectionBtn.onclick = () => {
+        selectionSection.classList.remove('hidden');
+        readerSection.classList.add('hidden');
+        selectedStoryId = null;
+        // re-render grid just in case (fresh)
+        renderStoriesGrid();
+    };
+
+    // Event listeners for interactive features
+    likeBtn.onclick = toggleLike;
+    addCommentBtn.onclick = addCommentToStory;
+
+    // Auto-login check for existing session
+    const savedUser = localStorage.getItem('currentUser');
+    if (savedUser) {
+        currentUser = savedUser;
+        displayUsername.textContent = currentUser;
+        loginSection.style.display = 'none';
+        mainApp.style.display = 'block';
+        selectedStoryId = null;
+        selectionSection.classList.remove('hidden');
+        readerSection.classList.add('hidden');
+        renderStoriesGrid();
+    }
+</script>
+</body>
+</html>
